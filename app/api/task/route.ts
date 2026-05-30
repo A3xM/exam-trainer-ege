@@ -7,12 +7,12 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { mode, topic, taskNumber, taskText, userAnswer, correctAnswer } = body
+    const { mode, topic, taskNumber, taskText, userAnswer, correctAnswer, failCount } = body
 
     const variant = Math.floor(Math.random() * 99999)
     const prompt = mode === 'generate'
       ? buildPrompt({ mode: 'generate', topic, taskNumber, variant })
-      : buildPrompt({ mode: 'check', topic, taskNumber, taskText, userAnswer, correctAnswer })
+      : buildPrompt({ mode: 'check', topic, taskNumber, taskText, userAnswer, correctAnswer, failCount: failCount ?? 0 })
 
     const completion = await groq.chat.completions.create({
       model: 'llama-3.3-70b-versatile',
@@ -37,6 +37,11 @@ export async function POST(req: NextRequest) {
     // Убираем solution_check — это внутренняя самопроверка модели, ученику не показываем
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { solution_check, ...taskForClient } = parsed
+
+    // Гарантируем наличие explanation в check-режиме
+    if (mode === 'check' && !taskForClient.explanation) {
+      taskForClient.explanation = `Правильный ответ: ${correctAnswer}.\n\nМодель не смогла сформировать подробное объяснение для этой задачи. Попробуй нажать «Ещё такая же» — следующий разбор будет полным.`
+    }
 
     return NextResponse.json(taskForClient)
   } catch (error) {

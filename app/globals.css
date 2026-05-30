@@ -24,3 +24,45 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ─── Игровые анимации ────────────────────────────────────────────────────── */
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.06); }
+  70%  { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+@keyframes floatUp {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-44px) scale(1.15); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes streakBounce {
+  0%, 100% { transform: scale(1); }
+  40%       { transform: scale(1.2); }
+}
+
+.animate-pop        { animation: pop 0.32s cubic-bezier(.36,.07,.19,.97) both; }
+.animate-shake      { animation: shake 0.38s cubic-bezier(.36,.07,.19,.97) both; }
+.animate-float-up   { animation: floatUp 0.85s ease-out forwards; }
+.animate-slide-in   { animation: slideIn 0.22s ease-out both; }
+.animate-streak     { animation: streakBounce 0.35s ease-out both; }
+
+/* Плавный XP прогресс-бар */
+.xp-bar { transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
